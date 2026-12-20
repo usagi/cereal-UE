@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  cpp-matrix:
+    name: C++${{ matrix.std }} UE4 & UE5 Tests (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Ubuntu GCC
+            os: ubuntu-latest
+            cxx: g++
+            std: "23"
+          - name: Ubuntu Clang
+            os: ubuntu-latest
+            cxx: clang++
+            std: "23"
+          - name: Windows MSVC
+            os: windows-latest
+            cxx: ""
+            std: "23"
+          - name: Ubuntu GCC (UE5 Default C++20)
+            os: ubuntu-latest
+            cxx: g++
+            std: "20"
+          - name: Windows MSVC (UE5 Default C++20)
+            os: windows-latest
+            cxx: ""
+            std: "20"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fetch USCiLab/cereal v1.3.2
+        shell: bash
+        run: |
+          git clone --depth 1 --branch v1.3.2 https://github.com/USCiLab/cereal.git "${RUNNER_TEMP}/cereal"
+
+      - name: Configure, Build & Test (C++${{ matrix.std }}, UE4 + UE5 LWC)
+        shell: bash
+        env:
+          CXX: ${{ matrix.cxx }}
+        run: |
+          cmake -S . -B build \
+            -DCEREAL_UE_BUILD_TESTS=ON \
+            -DCEREAL_UE_TEST_CXX_STANDARD=${{ matrix.std }} \
+            "-DCEREAL_INCLUDE_DIR=${RUNNER_TEMP}/cereal/include"
+          cmake --build build --config Release --parallel
+          ctest --test-dir build -C Release --output-on-failure -V
+
+  rust-interop:
+    name: Rust 1.100.1 serde & PortableBinary Interop
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Fetch USCiLab/cereal v1.3.2 & Build C++23 UE5 Test Binary
+        run: |
+          git clone --depth 1 --branch v1.3.2 https://github.com/USCiLab/cereal.git "${RUNNER_TEMP}/cereal"
+          cmake -S . -B build \
+            -DCEREAL_UE_BUILD_TESTS=ON \
+            -DCEREAL_UE_TEST_CXX_STANDARD=23 \
+            "-DCEREAL_INCLUDE_DIR=${RUNNER_TEMP}/cereal/include"
+          cmake --build build --config Release --parallel
+
+      - name: Verify Rust formatting, Clippy, Docs & Live C++23 <-> Rust Round-Trip
+        working-directory: rust
+        env:
+          RUSTDOCFLAGS: -D warnings
+          CEREAL_UE_CPP_TEST_BIN: ${{ github.workspace }}/build/test_cereal_ue5
+        run: |
+          cargo fmt --all -- --check
+          cargo clippy --all-targets -- -D warnings
+          cargo doc --no-deps
+          cargo test -- --nocapture

@@ -21,7 +21,7 @@ struct FCerealUE4Test
   UPROPERTY( BlueprintReadWrite ) FDateTime DateTime;
   UPROPERTY( BlueprintReadWrite ) FTimespan Timespan;
   UPROPERTY( BlueprintReadWrite ) FVector Vector;
-  UPROPERTY( BlueprintReadWrite ) FVector Vector2D;
+  UPROPERTY( BlueprintReadWrite ) FVector2D Vector2D;
   UPROPERTY( BlueprintReadWrite ) TArray< int32 > ArrayI32;
   UPROPERTY( BlueprintReadWrite ) TArray< bool > ArrayBool;
   UPROPERTY( BlueprintReadWrite ) TArray< FString > ArrayString;
@@ -204,7 +204,7 @@ UCLASS()
 class ACerealUE4Tester : public APawn
 { GENERATED_BODY()
 public:
-  AMyPawn();
+  ACerealUE4Tester();
 protected:
   virtual void BeginPlay() override;
 };

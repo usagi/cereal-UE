@@ -1,11 +1,11 @@
 #include "CerealUE4Tester.h"
 
-AMyPawn::AMyPawn()
+ACerealUE4Tester::ACerealUE4Tester()
 {
   PrimaryActorTick.bCanEverTick = true;
 }
 
-void AMyPawn::BeginPlay()
+void ACerealUE4Tester::BeginPlay()
 {
   Super::BeginPlay();
   
@@ -102,7 +102,7 @@ void AMyPawn::BeginPlay()
     UE_LOG( LogTemp, Log, TEXT( "IntVector: (X=%d Y=%d Z=%d)" ), from_json.IntVector.X, from_json.IntVector.Y, from_json.IntVector.Z )
     UE_LOG( LogTemp, Log, TEXT( "IntPoint: (X=%d Y=%d)" ), from_json.IntPoint.X, from_json.IntPoint.Y )
     UE_LOG( LogTemp, Log, TEXT( "IntVector4: (X=%d Y=%d Z=%d W=%d)" ), from_json.IntVector4.X, from_json.IntVector4.Y, from_json.IntVector4.Z, from_json.IntVector4.W )
-    UE_LOG( LogTemp, Log, TEXT( "UintVector4: (X=%d Y=%d Z=%d W=%d)" ), from_json.UintVector4.X, from_json.UintVector4.Y, from_json.UintVector4.Z, from_json.UintVector4.Z )
+    UE_LOG( LogTemp, Log, TEXT( "UintVector4: (X=%u Y=%u Z=%u W=%u)" ), from_json.UintVector4.X, from_json.UintVector4.Y, from_json.UintVector4.Z, from_json.UintVector4.W )
     UE_LOG( LogTemp, Log, TEXT( "IntRect: Min={(X=%d Y=%d)} Max={(X=%d Y=%d)}" ), from_json.IntRect.Min.X, from_json.IntRect.Min.Y, from_json.IntRect.Max.X, from_json.IntRect.Max.Y )
     UE_LOG( LogTemp, Log, TEXT( "Plane: (X=%f Y=%f Z=%f W=%f)" ), from_json.Plane.X, from_json.Plane.Y, from_json.Plane.Z, from_json.Plane.W )
     UE_LOG( LogTemp, Log, TEXT( "Matrix: %s" ), *from_json.Matrix.ToString() )
